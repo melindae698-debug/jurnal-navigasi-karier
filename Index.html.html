@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jurnal Navigasi Karier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1B2A44;
+  --ink-2:#233252;
+  --paper:#F7F1E3;
+  --paper-2:#FBF7EC;
+  --paper-edge:#DFCF9F;
+  --brass:#AD7A2E;
+  --brass-light:#D9AE6C;
+  --teal:#2F6B63;
+  --terracotta:#A64B3C;
+  --text:#2A2620;
+  --text-soft:#6B6252;
+  --text-faint:#9A8F76;
+  --shadow: 0 10px 30px -12px rgba(27,42,68,.35);
+  --radius: 3px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background: var(--ink);
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(255,255,255,.035), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(255,255,255,.03), transparent 45%);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+}
+::selection{background:var(--brass-light);color:var(--ink);}
+h1,h2,h3,.display{font-family:'Fraunces',serif;}
+button{font-family:'Inter',sans-serif;cursor:pointer;}
+textarea,input,select{font-family:'Inter',sans-serif;}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+/* ---------- GATE (student picker) ---------- */
+#gate{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:32px;
+}
+.gate-card{
+  width:100%;max-width:480px;
+  background:var(--paper);
+  border:1px solid var(--paper-edge);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:36px 34px 30px;
+  position:relative;
+}
+.gate-compass{width:52px;height:52px;margin:0 auto 14px;display:block;}
+.gate-card h1{font-size:24px;color:var(--ink);text-align:center;margin:0 0 4px;font-weight:600;}
+.gate-sub{text-align:center;color:var(--text-soft);font-size:13.5px;margin:0 0 26px;line-height:1.5;}
+.gate-section-title{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);font-weight:600;margin:22px 0 10px;display:flex;align-items:center;gap:8px;}
+.gate-section-title::after{content:"";flex:1;height:1px;background:var(--paper-edge);}
+.student-list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;padding-right:2px;}
+.student-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 14px;border:1px solid var(--paper-edge);border-radius:var(--radius);
+  background:var(--paper-2);transition:.15s;
+}
+.student-item:hover{border-color:var(--brass);background:#fff;}
+.student-item button.pick{background:none;border:none;text-align:left;flex:1;padding:0;font-size:14px;font-weight:600;color:var(--ink);}
+.student-item .meta{font-size:11.5px;color:var(--text-faint);font-weight:400;}
+.student-item .del{background:none;border:none;color:var(--text-faint);font-size:16px;line-height:1;padding:4px;}
+.student-item .del:hover{color:var(--terracotta);}
+.empty-note{font-size:13px;color:var(--text-faint);text-align:center;padding:10px 0;}
+.gate-form{display:flex;flex-direction:column;gap:10px;}
+.gate-form label{font-size:12px;color:var(--text-soft);font-weight:600;margin-bottom:-4px;}
+.gate-form input{
+  padding:10px 12px;border:1px solid var(--paper-edge);border-radius:var(--radius);
+  background:#fff;font-size:14px;color:var(--text);
+}
+.gate-form input:focus{outline:none;border-color:var(--brass);}
+.btn{
+  padding:11px 18px;border-radius:var(--radius);border:1px solid transparent;
+  font-size:13.5px;font-weight:600;letter-spacing:.01em;transition:.15s;
+}
+.btn-primary{background:var(--ink);color:var(--paper-2);}
+.btn-primary:hover{background:var(--ink-2);}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--paper-edge);}
+.btn-ghost:hover{border-color:var(--brass);color:var(--brass);}
+.btn-danger{background:transparent;color:var(--terracotta);border-color:var(--terracotta);}
+
+/* ---------- APP SHELL ---------- */
+#app{display:none;min-height:100vh;}
+#app.active{display:flex;}
+.sidebar{
+  width:272px;flex-shrink:0;background:var(--ink);color:var(--paper-2);
+  padding:26px 0 20px;display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid rgba(255,255,255,.08);
+}
+.sb-head{padding:0 22px 18px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:6px;}
+.sb-student{font-size:15px;font-weight:600;font-family:'Fraunces',serif;}
+.sb-cycle{font-size:11px;color:var(--brass-light);font-family:'JetBrains Mono',monospace;margin-top:3px;}
+.sb-switch{background:none;border:none;color:rgba(255,255,255,.5);font-size:11px;margin-top:10px;padding:0;text-decoration:underline;text-underline-offset:2px;}
+.sb-switch:hover{color:#fff;}
+
+.route{padding:14px 0;position:relative;}
+.route-group-label{
+  font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);
+  padding:14px 22px 6px;font-weight:600;
+}
+.route-item{
+  display:flex;align-items:center;gap:11px;padding:8px 22px;position:relative;
+  background:none;border:none;width:100%;text-align:left;color:rgba(255,255,255,.72);font-size:13px;
+}
+.route-item:hover{color:#fff;}
+.route-item.current{color:#fff;background:rgba(255,255,255,.06);}
+.route-item.current .dot{background:var(--brass-light);box-shadow:0 0 0 4px rgba(217,174,108,.2);}
+.dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+  background:rgba(255,255,255,.25);border:1.5px solid rgba(255,255,255,.35);
+}
+.dot.done{background:var(--teal);border-color:var(--teal);}
+.route-item.current .dot.done{background:var(--brass-light);border-color:var(--brass-light);}
+.route-line{
+  position:absolute;left:26px;top:0;bottom:0;width:1px;
+  background-image:linear-gradient(rgba(255,255,255,.18) 60%, transparent 0%);
+  background-size:1px 6px;background-repeat:repeat-y;z-index:0;
+}
+
+.sb-foot{margin-top:auto;padding:16px 22px 0;border-top:1px solid rgba(255,255,255,.1);}
+.save-status{font-size:11px;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:6px;}
+.save-status .pip{width:6px;height:6px;border-radius:50%;background:var(--teal);}
+
+.main{flex:1;min-width:0;}
+.topbar{
+  position:sticky;top:0;z-index:5;background:rgba(247,241,227,.92);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--paper-edge);
+  padding:14px 40px;display:flex;align-items:center;justify-content:space-between;
+}
+.topbar .part-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);font-weight:700;}
+.topbar h2{margin:2px 0 0;font-size:20px;color:var(--ink);font-weight:600;}
+.topbar-actions{display:flex;gap:8px;}
+.icon-btn{
+  background:var(--paper-2);border:1px solid var(--paper-edge);border-radius:var(--radius);
+  padding:8px 14px;font-size:12.5px;color:var(--text-soft);font-weight:600;
+}
+.icon-btn:hover{border-color:var(--brass);color:var(--brass);}
+
+.content-wrap{
+  background:var(--paper);
+  min-height:calc(100vh - 66px);
+  padding:44px 40px 90px;
+}
+.page{max-width:700px;margin:0 auto;animation:fadein .25s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+.card{
+  background:var(--paper-2);border:1px solid var(--paper-edge);border-radius:var(--radius);
+  padding:30px 32px;margin-bottom:20px;box-shadow:0 2px 8px rgba(27,42,68,.05);
+}
+.card + .card{margin-top:0;}
+.prompt{font-size:14.5px;color:var(--text);font-weight:600;margin:0 0 4px;}
+.prompt-sub{font-size:12.5px;color:var(--text-faint);margin:0 0 12px;line-height:1.5;}
+textarea.field{
+  width:100%;border:1px solid var(--paper-edge);border-radius:var(--radius);
+  background:#fff;padding:12px 14px;font-size:13.5px;color:var(--text);resize:vertical;
+  line-height:1.6;
+}
+textarea.field:focus,input.field:focus,select.field:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 3px rgba(173,122,46,.12);}
+input.field,select.field{
+  width:100%;border:1px solid var(--paper-edge);border-radius:var(--radius);
+  background:#fff;padding:10px 13px;font-size:13.5px;color:var(--text);
+}
+.field-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;}
+.field-row > div{flex:1;min-width:180px;}
+.field-label{font-size:11.5px;color:var(--text-soft);font-weight:600;margin-bottom:6px;display:block;}
+
+.section-hero{margin-bottom:22px;}
+.section-hero .eyebrow{font-size:11px;color:var(--brass);letter-spacing:.1em;text-transform:uppercase;font-weight:700;}
+.section-hero h3{font-size:22px;margin:6px 0 6px;color:var(--ink);font-weight:600;}
+.section-hero p{font-size:13.5px;color:var(--text-soft);margin:0;line-height:1.6;}
+
+.chip-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.chip{
+  display:flex;align-items:center;gap:10px;border:1px solid var(--paper-edge);
+  border-radius:var(--radius);padding:10px 13px;background:#fff;cursor:pointer;font-size:13px;
+  transition:.12s;
+}
+.chip:hover{border-color:var(--brass-light);}
+.chip input{accent-color:var(--brass);width:15px;height:15px;flex-shrink:0;}
+.chip.checked{border-color:var(--brass);background:#FBF3E4;font-weight:600;}
+
+table.grid{width:100%;border-collapse:collapse;font-size:12.5px;}
+table.grid th{
+  text-align:left;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--text-faint);font-weight:700;padding:8px 8px;border-bottom:1.5px solid var(--paper-edge);
+}
+table.grid td{padding:9px 8px;border-bottom:1px solid var(--paper-edge);vertical-align:middle;}
+table.grid td.rowlabel{font-weight:600;color:var(--text);width:26%;}
+table.grid input[type=radio]{accent-color:var(--brass);}
+table.grid .center{text-align:center;}
+
+.scale{display:flex;gap:6px;}
+.scale button{
+  width:34px;height:34px;border-radius:50%;border:1.5px solid var(--paper-edge);background:#fff;
+  font-size:12.5px;font-family:'JetBrains Mono',monospace;color:var(--text-soft);font-weight:600;
+}
+.scale button.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+
+.goal-block{border:1px solid var(--paper-edge);border-radius:var(--radius);padding:20px 22px;margin-bottom:14px;background:#fff;}
+.goal-block .num{
+  display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;
+  background:var(--ink);color:var(--paper-2);font-size:11px;font-family:'JetBrains Mono',monospace;margin-right:8px;
+}
+.goal-block .title{font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--ink);}
+
+.week-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px;position:sticky;top:70px;background:var(--paper);padding:8px 0;z-index:2;}
+.week-nav button{
+  width:34px;height:30px;border-radius:var(--radius);border:1px solid var(--paper-edge);background:var(--paper-2);
+  font-size:11.5px;font-family:'JetBrains Mono',monospace;color:var(--text-soft);
+}
+.week-nav button.active{background:var(--brass);border-color:var(--brass);color:#fff;font-weight:700;}
+.week-nav button.filled::after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:var(--teal);margin:2px auto 0;}
+.week-card{scroll-margin-top:110px;}
+.week-card h4{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--brass);text-transform:uppercase;letter-spacing:.06em;margin:0 0 14px;}
+
+.tips-box{background:#F1E9D5;border:1px dashed var(--paper-edge);border-radius:var(--radius);padding:16px 18px;font-size:12.5px;color:var(--text-soft);line-height:1.7;margin-top:16px;}
+.tips-box strong{color:var(--ink);}
+
+.compass{display:block;margin:0 auto;}
+
+.cover-card{text-align:center;padding:46px 40px;}
+.cover-card h1{font-size:30px;color:var(--ink);margin:14px 0 2px;font-weight:600;}
+.cover-tag{font-family:'Fraunces',serif;font-style:italic;font-size:15px;color:var(--brass);margin:0 0 22px;}
+.cover-desc{font-size:13px;color:var(--text-soft);max-width:400px;margin:0 auto 4px;line-height:1.6;}
+.cover-meta{font-size:11.5px;color:var(--text-faint);font-family:'JetBrains Mono',monospace;margin-top:6px;}
+.quote-block{
+  font-family:'Fraunces',serif;font-style:italic;font-size:14.5px;color:var(--ink-2);
+  border-left:2px solid var(--brass);padding:4px 0 4px 18px;text-align:left;margin:26px auto 0;max-width:480px;line-height:1.65;
+}
+.howto{text-align:left;max-width:440px;margin:26px auto 0;font-size:13px;color:var(--text-soft);line-height:2;}
+.howto b{color:var(--ink);}
+.toc{display:flex;flex-direction:column;gap:2px;text-align:left;max-width:440px;margin:24px auto 0;}
+.toc button{
+  display:flex;justify-content:space-between;background:none;border:none;padding:9px 4px;
+  border-bottom:1px solid var(--paper-edge);font-size:13px;color:var(--ink);width:100%;text-align:left;
+}
+.toc button:hover{color:var(--brass);}
+.toc .n{font-family:'JetBrains Mono',monospace;color:var(--brass);margin-right:10px;}
+
+.progress-ring-wrap{display:flex;align-items:center;gap:16px;margin:24px auto 0;justify-content:center;}
+.pen-quote{font-family:'Fraunces',serif;font-style:italic;font-size:19px;color:var(--ink);max-width:480px;margin:8px auto 28px;line-height:1.6;}
+
+@media (max-width:880px){
+  .sidebar{position:fixed;left:-280px;transition:.2s;z-index:20;box-shadow:var(--shadow);}
+  .sidebar.open{left:0;}
+  .content-wrap{padding:34px 18px 80px;}
+  .topbar{padding:12px 16px;}
+  .chip-grid{grid-template-columns:1fr;}
+  .field-row{flex-direction:column;}
+  #menuBtn{display:inline-flex !important;}
+}
+#menuBtn{display:none;background:var(--paper-2);border:1px solid var(--paper-edge);border-radius:var(--radius);width:34px;height:34px;align-items:center;justify-content:center;margin-right:10px;}
+.topbar-left{display:flex;align-items:center;}
+
+@media print{
+  .sidebar,.topbar,.week-nav{display:none !important;}
+  body{background:#fff;}
+  .content-wrap{padding:0;background:#fff;}
+  .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= GATE ================= -->
+<div id="gate">
+  <div class="gate-card">
+    <svg class="gate-compass" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#AD7A2E" stroke-width="1.5"/>
+      <circle cx="50" cy="50" r="3" fill="#AD7A2E"/>
+      <path d="M50 8 L56 46 L50 50 L44 46 Z" fill="#1B2A44"/>
+      <path d="M50 92 L44 54 L50 50 L56 54 Z" fill="#D9AE6C"/>
+      <path d="M8 50 L46 44 L50 50 L46 56 Z" fill="#D9AE6C"/>
+      <path d="M92 50 L54 56 L50 50 L54 44 Z" fill="#1B2A44"/>
+      <text x="50" y="20" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#6B6252">N</text>
+    </svg>
+    <h1>Jurnal Navigasi Karier</h1>
+    <p class="gate-sub">Kenali dirimu, temukan jalanmu.<br>Alat bimbingan &amp; konseling karier untuk siswa.</p>
+
+    <div class="gate-section-title">Lanjutkan jurnal</div>
+    <label class="btn btn-ghost" style="display:block;text-align:center;width:100%;">
+      📂 Buka Berkas Jurnal (.json)
+      <input id="openFileInput" type="file" accept="application/json,.json" style="display:none;" onchange="handleOpenFile(this)">
+    </label>
+    <p class="empty-note" style="margin-top:6px;">Pilih berkas <span class="mono" style="font-size:11px;">.json</span> yang pernah kamu unduh sebelumnya untuk melanjutkan pengisian.</p>
+
+    <div class="gate-section-title">Mulai jurnal baru</div>
+    <div class="gate-form">
+      <label>Nama Siswa</label>
+      <input type="text" id="newNama" placeholder="mis. Alya Rahmawati">
+      <div class="field-row" style="margin-top:0;">
+        <div>
+          <label>Tanggal Mulai</label>
+          <input type="date" id="newTanggal">
+        </div>
+        <div>
+          <label>Siklus ke-</label>
+          <input type="number" id="newSiklus" value="1" min="1">
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:6px;" onclick="createStudent()">Buat Jurnal Baru</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <div class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <div class="sb-student" id="sbStudent">—</div>
+      <div class="sb-cycle" id="sbCycle">SIKLUS 1 · HARI KE-90</div>
+      <button class="sb-switch" onclick="goToGate()">↺ Ganti siswa</button>
+    </div>
+    <div class="route" id="route"></div>
+    <div class="sb-foot">
+      <button class="btn btn-primary" style="width:100%;margin-bottom:10px;" onclick="downloadData()">⬇ Simpan ke Berkas</button>
+      <div class="save-status"><span class="pip" id="savePip"></span><span id="saveText">Belum ada perubahan</span></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button id="menuBtn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <div>
+          <div class="part-label" id="tbPart">Sampul</div>
+          <h2 id="tbTitle">Jurnal Navigasi Karier</h2>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="downloadData()">⬇ Simpan Berkas (.json)</button>
+        <button class="icon-btn" onclick="downloadSummary()">📄 Ringkasan (.txt)</button>
+        <button class="icon-btn" onclick="window.print()">🖨 Cetak</button>
+      </div>
+    </div>
+    <div class="content-wrap">
+      <div class="page" id="page"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA MODEL
+============================================================ */
+const NILAI_LIST = ["Kebebasan","Kreativitas","Stabilitas","Dampak Sosial","Prestasi","Kebersamaan","Pembelajaran","Kejujuran","Kepemimpinan","Kemandirian","Keadilan","Inovasi","Keseimbangan","Petualangan","Ketenangan","Pengakuan"];
+const ZONA_ASPEK = ["Berbicara di depan umum","Bekerja dalam tim besar","Mengambil keputusan sendiri","Lingkungan kerja berubah-ubah"];
+const ZONA_KOL = ["Sangat tidak nyaman","Kurang nyaman","Cukup nyaman","Sangat nyaman"];
+const BIDANG_LIST = [
+  ["Teknologi & Data","Coding, AI, analisis data, cybersecurity"],
+  ["Seni & Desain","Grafis, UX/UI, arsitektur, fotografi, animasi"],
+  ["Bisnis & Wirausaha","Marketing, startup, keuangan, manajemen"],
+  ["Pendidikan & Sosial","Mengajar, konseling, NGO, pengembangan masyarakat"],
+  ["Kesehatan","Medis, psikologi, gizi, farmasi, fisioterapi"],
+  ["Hukum & Kebijakan","Advokasi, pemerintahan, riset kebijakan"],
+  ["Komunikasi & Media","Jurnalisme, PR, konten kreator, penyiaran"],
+  ["Sains & Riset","Penelitian, laboratorium, akademik, STEM"]
+];
+
+const SECTIONS = [
+  {id:"sampul", label:"Sampul", part:null},
+  {id:"b1-nilai", label:"Nilai-nilai Hidup", part:"Bagian 1 · Kenali Dirimu"},
+  {id:"b1-kekuatan", label:"Kekuatan Terbaikku", part:"Bagian 1 · Kenali Dirimu"},
+  {id:"b1-refleksi", label:"Refleksi Diri Jujur", part:"Bagian 1 · Kenali Dirimu"},
+  {id:"b2-eksplorasi", label:"Bidang yang Menarik", part:"Bagian 2 · Peta Minat Karir"},
+  {id:"b2-profesi", label:"Profesi Impianku", part:"Bagian 2 · Peta Minat Karir"},
+  {id:"b2-peta", label:"Peta Profesiku", part:"Bagian 2 · Peta Minat Karir"},
+  {id:"b3-visualisasi", label:"Visualisasi 2030", part:"Bagian 3 · Visi"},
+  {id:"b3-visi", label:"Pernyataan Visi", part:"Bagian 3 · Visi"},
+  {id:"b4-target", label:"3 Tujuan 90 Hari", part:"Bagian 4 · Peta Jalan 90 Hari"},
+  {id:"b4-minggu1", label:"Rencana Minggu 1", part:"Bagian 4 · Peta Jalan 90 Hari"},
+  {id:"b4-hambatan", label:"Hambatan & Solusi", part:"Bagian 4 · Peta Jalan 90 Hari"},
+  {id:"b4-tracker", label:"Progress Tracker", part:"Bagian 4 · Peta Jalan 90 Hari"},
+  {id:"b5-review", label:"Review Mingguan", part:"Bagian 5 · Refleksi & Evaluasi"},
+  {id:"b5-evaluasi", label:"Evaluasi Akhir 90 Hari", part:"Bagian 5 · Refleksi & Evaluasi"},
+  {id:"penutup", label:"Penutup", part:null}
+];
+
+function emptyGoal(){return {mencapai:"",tenggat:"",ukur:""};}
+function emptyTrackerRow(){return {tanggal:"",pencapaian:"",konsistensi:""};}
+function emptyReviewRow(){return {tanggal:"",pencapaian:"",hambatan:"",pelajaran:"",rencana:"",energi:""};}
+
+function defaultData(nama,tanggal,siklus){
+  return {
+    nama: nama||"", tanggalMulai: tanggal||"", siklusKe: siklus||1,
+    nilai:{selected:[], catatan:""},
+    kekuatan:{dipuji:"",lebihBaik:"",membantu:"",zona:{}},
+    refleksi:{bahagia:"",tidakSuka:"",uang:"",teman:""},
+    eksplorasi:{bidang:{}},
+    profesi:{impian:"",mengapa:"",nilai:"",siapa:""},
+    petaProfesi:{bidang:"",subProfesi:"",paling:""},
+    visualisasi:{bekerja:"",tempat:"",aktivitas:"",orang:"",dampak:"",kalimat:""},
+    visi:{pernyataan:""},
+    tujuan:[emptyGoal(),emptyGoal(),emptyGoal()],
+    minggu1:{senin:"",selasa:"",rabu:"",kamis:"",jumat:"",sabtuMinggu:"",bantu:""},
+    hambatan:{hambatan:"",strategi:"",dukungan:"",sumber:"",hariIni:""},
+    tracker: Array.from({length:12},emptyTrackerRow),
+    review: Array.from({length:12},emptyReviewRow),
+    evaluasi:{perubahan:"",pelajaran:"",belumTercapai:"",berbeda:"",kalimat:""}
+  };
+}
+
+let data = null;
+let currentSection = "sampul";
+let currentWeek = 1;
+let dirty = false;
+
+/* ============================================================
+   PERSISTENCE — manual file save/load (no server, no account)
+   Jurnal disimpan sebagai berkas .json yang diunduh ke perangkat,
+   dan dilanjutkan dengan membuka kembali berkas tersebut.
+============================================================ */
+function createStudent(){
+  const nama = document.getElementById("newNama").value.trim();
+  const tanggal = document.getElementById("newTanggal").value;
+  const siklus = parseInt(document.getElementById("newSiklus").value||"1");
+  if(!nama){ alert("Isi nama siswa terlebih dahulu."); return; }
+  data = defaultData(nama,tanggal,siklus);
+  openStudent();
+}
+
+function openStudent(){
+  document.getElementById("gate").style.display="none";
+  document.getElementById("app").classList.add("active");
+  currentSection="sampul";
+  dirty=false;
+  renderShell();
+  goSection("sampul");
+}
+
+function goToGate(){
+  if(dirty && !confirm("Ada perubahan yang belum diunduh ke berkas. Yakin ingin keluar tanpa menyimpan?")) return;
+  document.getElementById("app").classList.remove("active");
+  document.getElementById("gate").style.display="flex";
+  document.getElementById("openFileInput").value="";
+}
+
+function handleOpenFile(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e)=>{
+    try{
+      const parsed = JSON.parse(e.target.result);
+      if(!parsed || typeof parsed!=="object" || !("nama" in parsed)){
+        alert("Berkas tidak dikenali sebagai berkas Jurnal Navigasi Karier (.json).");
+        return;
+      }
+      data = Object.assign(defaultData("", "", 1), parsed);
+      openStudent();
+    }catch(err){
+      alert("Gagal membaca berkas. Pastikan ini adalah berkas .json hasil unduhan dari jurnal ini.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function markDirty(){
+  dirty = true;
+  const pip=document.getElementById("savePip"), txt=document.getElementById("saveText");
+  if(pip) pip.style.background="var(--terracotta)";
+  if(txt) txt.textContent="Perubahan belum diunduh";
+}
+function scheduleSave(){ markDirty(); updateRoute(); }
+
+function downloadData(){
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `jurnal-karir-${slugify(data.nama||'siswa')}-siklus${data.siklusKe||1}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  dirty = false;
+  const pip=document.getElementById("savePip"), txt=document.getElementById("saveText");
+  if(pip) pip.style.background="var(--teal)";
+  if(txt) txt.textContent="Berkas terunduh";
+}
+function slugify(s){return (s||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");}
+
+window.addEventListener("beforeunload",(e)=>{
+  if(dirty){ e.preventDefault(); e.returnValue=""; return ""; }
+});
+
+/* ============================================================
+   PATH GET/SET
+============================================================ */
+function getPath(path){
+  return path.split(".").reduce((o,k)=> (o==null?undefined:o[isNaN(k)?k:parseInt(k)]), data);
+}
+function setPath(path,val){
+  const parts = path.split(".");
+  let o = data;
+  for(let i=0;i<parts.length-1;i++){
+    const k = isNaN(parts[i])?parts[i]:parseInt(parts[i]);
+    o = o[k];
+  }
+  const last = parts[parts.length-1];
+  o[isNaN(last)?last:parseInt(last)] = val;
+}
+function escapeHtml(s){return (s||"").toString().replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+/* ============================================================
+   PROGRESS
+============================================================ */
+function isFilled(v){
+  if(v==null) return false;
+  if(typeof v==="string") return v.trim().length>0;
+  if(Array.isArray(v)) return v.length>0;
+  return !!v;
+}
+function sectionProgress(id){
+  let filled=0, total=0;
+  const check=(v)=>{total++; if(isFilled(v))filled++;};
+  switch(id){
+    case "sampul": check(data.nama); check(data.tanggalMulai); break;
+    case "b1-nilai": check(data.nilai.selected); break;
+    case "b1-kekuatan":
+      check(data.kekuatan.dipuji);check(data.kekuatan.lebihBaik);check(data.kekuatan.membantu);
+      ZONA_ASPEK.forEach(a=>check(data.kekuatan.zona[a])); break;
+    case "b1-refleksi": ["bahagia","tidakSuka","uang","teman"].forEach(k=>check(data.refleksi[k])); break;
+    case "b2-eksplorasi": check(Object.values(data.eksplorasi.bidang).filter(Boolean)); break;
+    case "b2-profesi": ["impian","mengapa","nilai","siapa"].forEach(k=>check(data.profesi[k])); break;
+    case "b2-peta": ["bidang","subProfesi","paling"].forEach(k=>check(data.petaProfesi[k])); break;
+    case "b3-visualisasi": ["bekerja","tempat","aktivitas","orang","dampak","kalimat"].forEach(k=>check(data.visualisasi[k])); break;
+    case "b3-visi": check(data.visi.pernyataan); break;
+    case "b4-target": data.tujuan.forEach(g=>{check(g.mencapai);check(g.tenggat);check(g.ukur);}); break;
+    case "b4-minggu1": ["senin","selasa","rabu","kamis","jumat","sabtuMinggu"].forEach(k=>check(data.minggu1[k])); break;
+    case "b4-hambatan": ["hambatan","strategi","dukungan","sumber","hariIni"].forEach(k=>check(data.hambatan[k])); break;
+    case "b4-tracker": data.tracker.forEach(r=>check(r.pencapaian)); break;
+    case "b5-review": data.review.forEach(r=>check(r.pencapaian)); break;
+    case "b5-evaluasi": ["perubahan","pelajaran","belumTercapai","berbeda","kalimat"].forEach(k=>check(data.evaluasi[k])); break;
+    default: return 1;
+  }
+  return total? filled/total : 0;
+}
+function overallProgress(){
+  const ids = SECTIONS.filter(s=>s.part).map(s=>s.id);
+  const sum = ids.reduce((a,id)=>a+sectionProgress(id),0);
+  return Math.round(100*sum/ids.length);
+}
+
+/* ============================================================
+   SHELL / ROUTE (sidebar)
+============================================================ */
+function renderShell(){
+  document.getElementById("sbStudent").textContent = data.nama || "Tanpa nama";
+  document.getElementById("sbCycle").textContent = `SIKLUS ${data.siklusKe||1} · ${overallProgress()}% SELESAI`;
+  updateRoute();
+}
+function updateRoute(){
+  const el = document.getElementById("route");
+  let html = "<div class='route-line'></div>";
+  let lastPart=null;
+  SECTIONS.forEach(s=>{
+    if(s.part && s.part!==lastPart){
+      html += `<div class="route-group-label">${s.part}</div>`;
+      lastPart=s.part;
+    }
+    if(!s.part && lastPart){ lastPart=null; }
+    const p = sectionProgress(s.id);
+    const done = p>=0.999;
+    html += `<button class="route-item ${s.id===currentSection?'current':''}" onclick="goSection('${s.id}')">
+      <span class="dot ${done?'done':''}"></span>${s.label}
+    </button>`;
+  });
+  el.innerHTML = html;
+  document.getElementById("sbCycle").textContent = `SIKLUS ${data.siklusKe||1} · ${overallProgress()}% SELESAI`;
+}
+
+function goSection(id){
+  currentSection=id;
+  const s = SECTIONS.find(x=>x.id===id);
+  document.getElementById("tbPart").textContent = s.part || "Jurnal Navigasi Karier";
+  document.getElementById("tbTitle").textContent = s.label;
+  document.getElementById("page").innerHTML = renderSection(id);
+  bindPage();
+  updateRoute();
+  document.getElementById("sidebar").classList.remove("open");
+  window.scrollTo({top:0,behavior:"instant"});
+}
+
+/* ============================================================
+   FIELD BUILDERS
+============================================================ */
+function ta(path,placeholder,rows){
+  rows=rows||3;
+  return `<textarea class="field" data-path="${path}" rows="${rows}" placeholder="${escapeHtml(placeholder)}"></textarea>`;
+}
+function inp(path,type,placeholder){
+  return `<input class="field" type="${type||'text'}" data-path="${path}" placeholder="${escapeHtml(placeholder||'')}">`;
+}
+function scaleField(path,max){
+  max=max||5;
+  let btns="";
+  for(let i=1;i<=max;i++) btns+=`<button type="button" data-scale-path="${path}" data-val="${i}">${i}</button>`;
+  return `<div class="scale" data-scale-group="${path}">${btns}</div>`;
+}
+
+/* ============================================================
+   SECTION RENDERERS
+============================================================ */
+function renderSection(id){
+  switch(id){
+    case "sampul": return sec_sampul();
+    case "b1-nilai": return sec_b1nilai();
+    case "b1-kekuatan": return sec_b1kekuatan();
+    case "b1-refleksi": return sec_b1refleksi();
+    case "b2-eksplorasi": return sec_b2eksplorasi();
+    case "b2-profesi": return sec_b2profesi();
+    case "b2-peta": return sec_b2peta();
+    case "b3-visualisasi": return sec_b3visualisasi();
+    case "b3-visi": return sec_b3visi();
+    case "b4-target": return sec_b4target();
+    case "b4-minggu1": return sec_b4minggu1();
+    case "b4-hambatan": return sec_b4hambatan();
+    case "b4-tracker": return sec_b4tracker();
+    case "b5-review": return sec_b5review();
+    case "b5-evaluasi": return sec_b5evaluasi();
+    case "penutup": return sec_penutup();
+  }
+  return "";
+}
+
+function sec_sampul(){
+  let toc = SECTIONS.filter(s=>s.part).map((s,i)=>`<button onclick="goSection('${s.id}')"><span><span class="n">${String(i+1).padStart(2,'0')}</span>${s.label}</span><span>${Math.round(sectionProgress(s.id)*100)}%</span></button>`).join("");
+  return `
+  <div class="card cover-card">
+    <svg class="compass" width="70" height="70" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#AD7A2E" stroke-width="1.5"/>
+      <circle cx="50" cy="50" r="3" fill="#AD7A2E"/>
+      <path d="M50 8 L56 46 L50 50 L44 46 Z" fill="#1B2A44"/>
+      <path d="M50 92 L44 54 L50 50 L56 54 Z" fill="#D9AE6C"/>
+      <path d="M8 50 L46 44 L50 50 L46 56 Z" fill="#D9AE6C"/>
+      <path d="M92 50 L54 56 L50 50 L54 44 Z" fill="#1B2A44"/>
+    </svg>
+    <h1>Jurnal Navigasi Karier</h1>
+    <p class="cover-tag">Kenali Dirimu, Temukan Jalanmu</p>
+    <p class="cover-desc">Buku refleksi pengembangan diri &amp; karier. Siklus 90 hari · 5 bagian · refleksi mingguan.</p>
+    <div class="field-row" style="max-width:420px;margin:22px auto 0;text-align:left;">
+      <div><label class="field-label">Nama</label>${inp('nama','text','Nama lengkap')}</div>
+      <div><label class="field-label">Tanggal Mulai</label>${inp('tanggalMulai','date')}</div>
+      <div><label class="field-label">Siklus ke-</label>${inp('siklusKe','number')}</div>
+    </div>
+    <div class="quote-block">"Jurnal ini tidak menjanjikan kamu akan langsung tahu jawaban. Tapi setelah mengisinya, kamu akan tahu pertanyaan yang tepat untuk ditanyakan."</div>
+    <div class="howto">
+      <b>Cara menggunakan jurnal ini</b><br>
+      1. Isi setiap bagian secara urut, satu per satu.<br>
+      2. Jawab dengan jujur — tidak ada jawaban salah.<br>
+      3. Lakukan review mingguan setiap akhir pekan.<br>
+      4. Setelah 90 hari, mulai siklus baru dari awal.
+    </div>
+    <div class="gate-section-title" style="max-width:440px;margin:26px auto 0;">Daftar Isi</div>
+    <div class="toc">${toc}</div>
+  </div>`;
+}
+
+function sec_b1nilai(){
+  let chips = NILAI_LIST.map(v=>{
+    const checked = data.nilai.selected.includes(v);
+    return `<label class="chip ${checked?'checked':''}"><input type="checkbox" data-nilai="${v}" ${checked?'checked':''}> ${v}</label>`;
+  }).join("");
+  return `
+  <div class="section-hero"><div class="eyebrow">Bagian 1 · Kenali Dirimu</div><h3>Nilai-nilai Hidupku</h3><p>Pilih 3–5 nilai berikut yang paling mencerminkan dirimu.</p></div>
+  <div class="card"><div class="chip-grid">${chips}</div></div>
+  <div class="card">
+    <p class="prompt">Nilai yang kupilih &amp; alasannya</p>
+    ${ta('nilai.catatan','Nilai yang kupilih adalah… karena…',3)}
+  </div>`;
+}
+
+function sec_b1kekuatan(){
+  let zonaRows = ZONA_ASPEK.map(a=>{
+    let cols = ZONA_KOL.map((k,i)=>{
+      const val = data.kekuatan.zona[a];
+      return `<td class="center"><input type="radio" name="zona-${slugify(a)}" data-zona="${a}" value="${i+1}" ${val==i+1?'checked':''}></td>`;
+    }).join("");
+    return `<tr><td class="rowlabel">${a}</td>${cols}</tr>`;
+  }).join("");
+  return `
+  <div class="section-hero"><div class="eyebrow">Bagian 1 · Kenali Dirimu</div><h3>Kekuatan Terbaikku</h3><p>Tuliskan hal-hal yang orang lain sering puji dari dirimu.</p></div>
+  <div class="card">
+    <p class="prompt">Orang-orang sering memujiku karena…</p>
+    ${ta('kekuatan.dipuji','',3)}
+  </div>
+  <div class="card">
+    <p class="prompt">Hal yang aku lakukan lebih baik dari kebanyakan orang…</p>
+    ${ta('kekuatan.lebihBaik','',3)}
+  </div>
+  <div class="card">
+    <p class="prompt">Saat aku membantu orang lain, biasanya aku membantu dalam hal…</p>
+    ${ta('kekuatan.membantu','',3)}
+  </div>
+  <div class="card">
+    <p class="prompt">Zona Nyaman vs Tantangan</p>
+    <p class="prompt-sub">Beri tanda pada kolom yang paling sesuai.</p>
+    <table class="grid"><thead><tr><th></th>${ZONA_KOL.map(k=>`<th class="center">${k}</th>`).join("")}</tr></thead><tbody>${zonaRows}</tbody></table>
+  </div>`;
+}
+
+function sec_b1refleksi(){
+  return `
+  <div class="section-hero"><div class="eyebrow">Bagian 1 · Kenali Dirimu</div><h3>Refleksi Diri Jujur</h3><p>Tidak ada jawaban yang salah. Tulis apa yang pertama terlintas di pikiranmu.</p></div>
+  <div class="card"><p class="prompt">Aku paling bahagia ketika…</p>${ta('refleksi.bahagia','',3)}</div>
+  <div class="card"><p class="prompt">Aku paling tidak suka ketika harus…</p>${ta('refleksi.tidakSuka','',3)}</div>
+  <div class="card"><p class="prompt">Kalau uang bukan masalah, aku akan menghabiskan waktu untuk…</p>${ta('refleksi.uang','',3)}</div>
+  <div class="card"><p class="prompt">Teman-temanku sering meminta bantuanku untuk hal…</p>${ta('refleksi.teman','',3)}</div>`;
+}
+
+function sec_b2eksplorasi(){
+  let rows = BIDANG_LIST.map(([b,c])=>{
+    const checked = !!data.eksplorasi.bidang[b];
+    return `<tr><td class="rowlabel">${b}</td><td>${c}</td><td class="center"><input type="checkbox" data-bidang="${b}" ${checked?'checked':''}></td></tr>`;
+  }).join("");
+  return `
+  <div class="section-hero"><div class="eyebrow">Bagian 2 · Peta Minat Karir</div><h3>Bidang yang Membuatku Penasaran</h3><p>Centang semua bidang yang terasa menarik, meski belum pernah dipelajari.</p></div>
+  <div class="card"><table class="grid"><thead><tr><th>Bidang</th><th>Contoh Profesi</th><th class="center">Tertarik?</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function sec_b2profesi(){
+  return `
+  <div class="section-hero"><div class="eyebrow">Bagian 2 · Peta Minat Karir</div><h3>Profesi Impianku</h3><p>Aturan satu-satunya di halaman ini: jangan sensor dirimu sendiri.</p></div>
+  <div class="card"><p class="prompt">Kalau tidak ada batasan sama sekali, aku ingin menjadi…</p>${ta('profesi.impian','',3)}</div>
+  <div class="card"><p class="prompt">Mengapa profesi itu menarik buatku?</p>${ta('profesi.mengapa','',3)}</div>
+  <div class="card"><p class="prompt">Nilai apa yang terkandung dalam profesi itu?</p>${ta('profesi.nilai','',2)}</div>
+  <div class="card"><p class="prompt">Siapa yang akan aku bantu/layani jika bekerja di bidang itu?</p>${ta('profesi.siapa','',2)}</div>`;
+}
+
+function sec_b2peta(){
+  return `
+  <div class="section-hero"><div class="eyebrow">Bagian 2 · Peta Minat Karir</div><h3>Peta Profesiku</h3><p>Tuliskan semua sub-peran/profesi yang ada dalam bidang yang kamu minati.</p></div>
+  <div class="card"><p class="prompt">Bidang yang ingin kueksplorasi lebih dalam</p>${ta('petaProfesi.bidang','',2)}</div>
+  <div class="card"><p class="prompt">Sub-profesi / peran yang ada di bidang tersebut</p>${ta('petaProfesi.subProfesi','',4)}</div>
+  <div class="card"><p class="prompt">Sub-profesi yang paling menarik buatku</p>${ta('petaProfesi.paling','',2)}</div>`;
+}
+
+function sec_b3visualisasi(){
+  const items = [
+    ["bekerja","Aku bekerja sebagai / di bidang"],
+    ["tempat","Tempat aku bekerja (kota, jenis tempat, suasana)"],
+    ["aktivitas","Aktivitas utamaku sehari-hari"],
+    ["orang","Orang-orang yang bekerja bersamaku"],
+    ["dampak","Dampak yang aku berikan kepada orang lain"],
+    ["kalimat","Satu kalimat yang menggambarkan hidupku saat itu"]
+  ];
+  return `
+  <div class="section-hero"><div class="eyebrow">Bagian 3 · Visi</div><h3>Di Tahun 2030, Aku Adalah…</h3><p>Bayangkan hari biasamu 5 tahun dari sekarang, jawab dengan detail.</p></div>
+  ${items.map(([k,label])=>`<div class="card"><p class="prompt">${label}</p>${ta('visualisasi.'+k,'',2)}</div>`).join("")}`;
+}
+
+function sec_b3visi(){
+  return `
+  <div class="section-hero"><div class="eyebrow">Bagian 3 · Visi</div><h3>Pernyataan Visiku</h3><p>Gabungkan semua yang sudah kamu tulis menjadi 2–3 kalimat pernyataan visi.</p></div>
+  <div class="card">${ta('visi.pernyataan','Aku ingin menjadi… / Aku adalah…',5)}
+  <div class="tips-box"><strong>Tips menulis visi yang kuat</strong><br>
+  · Gunakan kata "Aku ingin menjadi…" atau "Aku adalah…"<br>
+  · Sertakan dampak yang ingin kamu berikan untuk orang lain<br>
+  · Hubungkan dengan nilai hidup yang kamu pilih di Bagian 1<br><br>
+  Setelah menulis, bacalah visimu dengan keras. Apa yang kamu rasakan?</div></div>`;
+}
+
+function sec_b4target(){
+  let blocks = data.tujuan.map((g,i)=>`
+    <div class="goal-block">
+      <div class="title"><span class="num">${i+1}</span>Tujuan ${i+1}</div>
+      <p class="field-label" style="margin-top:14px;">Aku ingin mencapai:</p>
+      ${ta('tujuan.'+i+'.mencapai','',3)}
+      <div class="field-row">
+        <div><label class="field-label">Tenggat waktu</label>${inp('tujuan.'+i+'.tenggat','date')}</div>
+        <div><label class="field-label">Cara mengukur keberhasilan</label>${inp('tujuan.'+i+'.ukur','text','mis. sudah kirim 3 lamaran magang')}</div>
+      </div>
+    </div>`).join("");
+  return `
+  <div class="section-hero"><div class="eyebrow">Bagian 4 · Peta Jalan 90 Hari</div><h3>3 Tujuan Utamaku dalam 90 Hari</h3><p>Buat tujuan yang spesifik dan bisa diukur.</p></div>
+  ${blocks}`;
+}
+
+function sec_b4minggu1(){
+  const days = [["senin","Senin"],["selasa","Selasa"],["rabu","Rabu"],["kamis","Kamis"],["jumat","Jumat"],["sabtuMinggu","Sabtu – Minggu"]];
+  return `
+  <div class="section-hero"><div class="eyebrow">Bagian 4 · Peta Jalan 90 Hari</div><h3>Rencana Aksi Minggu Pertama</h3><p>Pecah tujuan besar menjadi langkah konkret untuk minggu ini.</p></div>
+  ${days.map(([k,l])=>`<div class="card"><p class="prompt">${l}</p>${ta('minggu1.'+k,'',2)}</div>`).join("")}
+  <div class="card"><p class="prompt">Siapa yang bisa membantuku minggu ini?</p>${ta('minggu1.bantu','',2)}</div>`;
+}
+
+function sec_b4hambatan(){
+  const items=[["hambatan","Hambatan yang mungkin aku hadapi"],["strategi","Strategi jika hambatan itu datang"],["dukungan","Orang atau komunitas yang bisa mendukungku"],["sumber","Sumber belajar yang akan aku gunakan"],["hariIni","Satu hal yang bisa aku lakukan hari ini juga"]];
+  return `
+  <div class="section-hero"><div class="eyebrow">Bagian 4 · Peta Jalan 90 Hari</div><h3>Hambatan &amp; Solusi</h3><p>Antisipasi hambatan sebelum datang.</p></div>
+  ${items.map(([k,l])=>`<div class="card"><p class="prompt">${l}</p>${ta('hambatan.'+k,'',k==='hariIni'?2:3)}</div>`).join("")}`;
+}
+
+function sec_b4tracker(){
+  let rows = data.tracker.map((r,i)=>`
+    <tr>
+      <td class="rowlabel">Minggu ${i+1}</td>
+      <td><input class="field" type="date" data-path="tracker.${i}.tanggal" style="padding:6px 8px;"></td>
+      <td><input class="field" type="text" data-path="tracker.${i}.pencapaian" placeholder="Pencapaian utama" style="padding:6px 8px;"></td>
+      <td style="width:150px;">
+        <select class="field" data-path="tracker.${i}.konsistensi" style="padding:6px 8px;">
+          <option value="">–</option>
+          ${[1,2,3,4,5].map(n=>`<option value="${n}">${n}</option>`).join("")}
+        </select>
+      </td>
+    </tr>`).join("");
+  return `
+  <div class="section-hero"><div class="eyebrow">Bagian 4 · Peta Jalan 90 Hari</div><h3>Progress Tracker: Minggu 1–12</h3><p>Tandai setiap minggu setelah menyelesaikan review mingguan.</p></div>
+  <div class="card"><table class="grid"><thead><tr><th>Minggu</th><th>Tanggal</th><th>Pencapaian</th><th>Konsistensi (1–5)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function sec_b5review(){
+  let nav = Array.from({length:12},(_,i)=>{
+    const filled = isFilled(data.review[i].pencapaian);
+    return `<button class="${currentWeek===i+1?'active':''} ${filled?'filled':''}" onclick="jumpWeek(${i+1})">${i+1}</button>`;
+  }).join("");
+  let cards = data.review.map((r,i)=>`
+    <div class="card week-card" id="week-${i+1}">
+      <h4>Minggu ke-${i+1}</h4>
+      <div class="field-row" style="margin-bottom:16px;">
+        <div><label class="field-label">Tanggal review</label>${inp('review.'+i+'.tanggal','date')}</div>
+        <div><label class="field-label">Energi &amp; motivasi (1–5)</label>${scaleField('review.'+i+'.energi',5)}</div>
+      </div>
+      <p class="prompt">Pencapaian terbaikku minggu ini</p>${ta('review.'+i+'.pencapaian','',2)}
+      <p class="prompt" style="margin-top:14px;">Hambatan yang aku temui</p>${ta('review.'+i+'.hambatan','',2)}
+      <p class="prompt" style="margin-top:14px;">Pelajaran minggu ini</p>${ta('review.'+i+'.pelajaran','',2)}
+      <p class="prompt" style="margin-top:14px;">Rencana minggu depan</p>${ta('review.'+i+'.rencana','',2)}
+    </div>`).join("");
+  return `
+  <div class="section-hero"><div class="eyebrow">Bagian 5 · Refleksi &amp; Evaluasi</div><h3>Review Mingguan</h3><p>Isi setiap akhir pekan — hanya butuh 10–15 menit.</p></div>
+  <div class="week-nav">${nav}</div>
+  ${cards}`;
+}
+
+function sec_b5evaluasi(){
+  const items=[["perubahan","Perubahan nyata yang sudah kucapai dibanding saat memulai"],["pelajaran","Hal yang paling aku pelajari tentang diriku sendiri"],["belumTercapai","Target yang belum tercapai dan alasannya"],["berbeda","Apa yang akan aku lakukan berbeda di siklus berikutnya"]];
+  return `
+  <div class="section-hero"><div class="eyebrow">Bagian 5 · Refleksi &amp; Evaluasi</div><h3>Evaluasi Akhir 90 Hari</h3><p>Selamat! Kamu telah menyelesaikan satu siklus penuh.</p></div>
+  ${items.map(([k,l])=>`<div class="card"><p class="prompt">${l}</p>${ta('evaluasi.'+k,'',3)}</div>`).join("")}
+  <div class="card"><p class="prompt">Satu kalimat yang merangkum perjalanan 90 hariku</p>${ta('evaluasi.kalimat','',2)}</div>`;
+}
+
+function sec_penutup(){
+  const pct = overallProgress();
+  return `
+  <div class="card cover-card">
+    <p class="pen-quote">"Setiap langkah kecil adalah kemajuan yang nyata."</p>
+    <div class="gate-section-title" style="max-width:360px;margin:0 auto 14px;">Jurnal ${data.nama||''} · Siklus ${data.siklusKe||1}</div>
+    <p class="cover-meta" style="font-size:24px;color:var(--brass);">${pct}% terisi</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="downloadData()">⬇ Simpan Berkas (.json)</button>
+      <button class="btn btn-ghost" onclick="downloadSummary()">📄 Unduh Ringkasan (.txt)</button>
+      <button class="btn btn-ghost" onclick="window.print()">🖨 Cetak Jurnal</button>
+      <button class="btn btn-danger" onclick="startNewCycle()">↻ Mulai Siklus Baru</button>
+    </div>
+    <p class="empty-note" style="margin-top:14px;">Jangan lupa unduh berkas <span class="mono" style="font-size:11px;">.json</span> ini sebelum menutup halaman, agar bisa dilanjutkan nanti.</p>
+  </div>`;
+}
+
+/* ============================================================
+   BINDING
+============================================================ */
+function bindPage(){
+  const page = document.getElementById("page");
+  page.querySelectorAll("textarea[data-path], input.field[data-path], select[data-path]").forEach(el=>{
+    const path = el.getAttribute("data-path");
+    const val = getPath(path);
+    if(el.type==="checkbox") el.checked = !!val;
+    else el.value = val==null?"":val;
+    el.addEventListener("input",()=>{
+      setPath(path, el.type==="number"? (el.value===''?'':Number(el.value)) : el.value);
+      scheduleSave();
+      if(el.closest(".goal-block")===null) return;
+    });
+  });
+  page.querySelectorAll("input[data-nilai]").forEach(el=>{
+    el.addEventListener("change",()=>{
+      const v = el.getAttribute("data-nilai");
+      let sel = data.nilai.selected.slice();
+      if(el.checked){ if(!sel.includes(v)) sel.push(v); } else { sel = sel.filter(x=>x!==v); }
+      data.nilai.selected = sel;
+      el.closest(".chip").classList.toggle("checked",el.checked);
+      scheduleSave();
+    });
+  });
+  page.querySelectorAll("input[data-bidang]").forEach(el=>{
+    el.addEventListener("change",()=>{
+      data.eksplorasi.bidang[el.getAttribute("data-bidang")] = el.checked;
+      scheduleSave();
+    });
+  });
+  page.querySelectorAll("input[data-zona]").forEach(el=>{
+    el.addEventListener("change",()=>{
+      data.kekuatan.zona[el.getAttribute("data-zona")] = parseInt(el.value);
+      scheduleSave();
+    });
+  });
+  page.querySelectorAll("[data-scale-group]").forEach(group=>{
+    const path = group.getAttribute("data-scale-group");
+    const val = getPath(path);
+    group.querySelectorAll("button").forEach(b=>{
+      if(String(val)===b.getAttribute("data-val")) b.classList.add("active");
+      b.addEventListener("click",()=>{
+        setPath(path, parseInt(b.getAttribute("data-val")));
+        group.querySelectorAll("button").forEach(x=>x.classList.remove("active"));
+        b.classList.add("active");
+        scheduleSave();
+      });
+    });
+  });
+}
+
+function jumpWeek(n){
+  currentWeek=n;
+  document.querySelectorAll(".week-nav button").forEach((b,i)=>b.classList.toggle("active",i===n-1));
+  const el = document.getElementById("week-"+n);
+  if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ============================================================
+   ACTIONS
+============================================================ */
+function startNewCycle(){
+  if(!confirm("Mulai siklus baru? Semua jawaban saat ini akan dihapus dari tampilan (nama tetap disimpan). Pastikan kamu sudah mengunduh berkas siklus ini jika ingin menyimpan riwayatnya.")) return;
+  const nama = data.nama, tanggal = new Date().toISOString().slice(0,10), siklus = (data.siklusKe||1)+1;
+  data = defaultData(nama,tanggal,siklus);
+  dirty = true;
+  renderShell();
+  goSection("sampul");
+}
+
+function downloadSummary(){
+  let lines = [];
+  lines.push("JURNAL NAVIGASI KARIER");
+  lines.push(`Nama: ${data.nama}   Siklus: ${data.siklusKe}   Mulai: ${data.tanggalMulai}`);
+  lines.push("=".repeat(50));
+  lines.push("\nBAGIAN 1 · KENALI DIRIMU");
+  lines.push("Nilai-nilai: "+data.nilai.selected.join(", "));
+  lines.push("Catatan nilai: "+data.nilai.catatan);
+  lines.push("Dipuji karena: "+data.kekuatan.dipuji);
+  lines.push("Lebih baik dari orang lain: "+data.kekuatan.lebihBaik);
+  lines.push("Membantu dalam hal: "+data.kekuatan.membantu);
+  lines.push("Paling bahagia ketika: "+data.refleksi.bahagia);
+  lines.push("Paling tidak suka: "+data.refleksi.tidakSuka);
+  lines.push("Kalau uang bukan masalah: "+data.refleksi.uang);
+  lines.push("Teman minta bantuan untuk: "+data.refleksi.teman);
+  lines.push("\nBAGIAN 2 · PETA MINAT KARIR");
+  lines.push("Bidang tertarik: "+Object.entries(data.eksplorasi.bidang).filter(([k,v])=>v).map(([k])=>k).join(", "));
+  lines.push("Profesi impian: "+data.profesi.impian);
+  lines.push("Mengapa: "+data.profesi.mengapa);
+  lines.push("Nilai terkandung: "+data.profesi.nilai);
+  lines.push("Melayani siapa: "+data.profesi.siapa);
+  lines.push("Bidang eksplorasi lanjut: "+data.petaProfesi.bidang);
+  lines.push("Sub-profesi: "+data.petaProfesi.subProfesi);
+  lines.push("Paling menarik: "+data.petaProfesi.paling);
+  lines.push("\nBAGIAN 3 · VISI");
+  lines.push("Bekerja sebagai: "+data.visualisasi.bekerja);
+  lines.push("Tempat kerja: "+data.visualisasi.tempat);
+  lines.push("Aktivitas utama: "+data.visualisasi.aktivitas);
+  lines.push("Bekerja dengan: "+data.visualisasi.orang);
+  lines.push("Dampak: "+data.visualisasi.dampak);
+  lines.push("Satu kalimat: "+data.visualisasi.kalimat);
+  lines.push("Pernyataan visi: "+data.visi.pernyataan);
+  lines.push("\nBAGIAN 4 · PETA JALAN 90 HARI");
+  data.tujuan.forEach((g,i)=>lines.push(`Tujuan ${i+1}: ${g.mencapai} | Tenggat: ${g.tenggat} | Ukur: ${g.ukur}`));
+  lines.push("Rencana minggu 1 - Senin: "+data.minggu1.senin);
+  lines.push("Rencana minggu 1 - Selasa: "+data.minggu1.selasa);
+  lines.push("Rencana minggu 1 - Rabu: "+data.minggu1.rabu);
+  lines.push("Rencana minggu 1 - Kamis: "+data.minggu1.kamis);
+  lines.push("Rencana minggu 1 - Jumat: "+data.minggu1.jumat);
+  lines.push("Rencana minggu 1 - Sabtu/Minggu: "+data.minggu1.sabtuMinggu);
+  lines.push("Pendukung: "+data.minggu1.bantu);
+  lines.push("Hambatan mungkin: "+data.hambatan.hambatan);
+  lines.push("Strategi: "+data.hambatan.strategi);
+  lines.push("Dukungan: "+data.hambatan.dukungan);
+  lines.push("Sumber belajar: "+data.hambatan.sumber);
+  lines.push("Hari ini bisa: "+data.hambatan.hariIni);
+  lines.push("\nTracker mingguan:");
+  data.tracker.forEach((r,i)=>lines.push(`  Minggu ${i+1} [${r.tanggal||'-'}]: ${r.pencapaian||'-'} (konsistensi ${r.konsistensi||'-'})`));
+  lines.push("\nBAGIAN 5 · REFLEKSI & EVALUASI");
+  data.review.forEach((r,i)=>{
+    if(isFilled(r.pencapaian)||isFilled(r.hambatan)||isFilled(r.pelajaran)||isFilled(r.rencana)){
+      lines.push(`Minggu ${i+1} [${r.tanggal||'-'}] energi:${r.energi||'-'}`);
+      lines.push(`  Pencapaian: ${r.pencapaian||'-'}`);
+      lines.push(`  Hambatan: ${r.hambatan||'-'}`);
+      lines.push(`  Pelajaran: ${r.pelajaran||'-'}`);
+      lines.push(`  Rencana: ${r.rencana||'-'}`);
+    }
+  });
+  lines.push("\nEvaluasi 90 hari:");
+  lines.push("Perubahan nyata: "+data.evaluasi.perubahan);
+  lines.push("Pelajaran tentang diri: "+data.evaluasi.pelajaran);
+  lines.push("Belum tercapai: "+data.evaluasi.belumTercapai);
+  lines.push("Akan dilakukan berbeda: "+data.evaluasi.berbeda);
+  lines.push("Satu kalimat rangkuman: "+data.evaluasi.kalimat);
+
+  const blob = new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Jurnal-Karir-${(data.nama||'siswa').replace(/\s+/g,'_')}-Siklus${data.siklusKe||1}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+/* Gate ready — user picks "buka berkas" or "buat baru" */
+</script>
+</body>
+</html>
